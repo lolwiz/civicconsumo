@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#101216">
+<title>Civic do Luis · Consumo</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#0d0f13;--bg2:#15181f;--card:#1a1e27;--card2:#202633;--line:#2b3242;--txt:#f2f4f8;--mut:#9aa5b8;--silver:#c9d1dd;--red:#e8262f;--red2:#ff4750;--green:#2fd27d;--amber:#ffb020;--blue:#4da3ff;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#2a1220 0,transparent 55%),radial-gradient(900px 500px at -10% 0,#16233a 0,transparent 55%),var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:var(--blue)}button,input,select{font:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px 96px}
+header.top{position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);background:rgba(13,15,19,.82);border-bottom:1px solid var(--line)}
+.topin{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;flex:0 0 auto}.brand b{font-size:19px;letter-spacing:.4px}.brand span{display:block;color:var(--mut);font-size:12px;letter-spacing:2.2px;text-transform:uppercase}
+.sync{margin-left:auto;text-align:right;font-size:12px;color:var(--mut)}.sync b{display:block;font-size:13px;color:var(--txt)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--amber);margin-right:6px}.dot.ok{background:var(--green)}.dot.err{background:var(--red2)}
+.hero{margin-top:18px;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:var(--card);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.heroimg{position:relative;aspect-ratio:16/8.2;background:#222;overflow:hidden}
+.heroimg img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .35s}
+.heroimg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(5,6,9,.88));pointer-events:none}
+.herotxt{position:absolute;left:22px;right:22px;bottom:18px;z-index:2}
+.herotxt .kicker{color:#ffb3b8;letter-spacing:3px;font-size:11px;font-weight:800;text-transform:uppercase}
+.herotxt h1{margin:4px 0 2px;font-size:clamp(30px,6vw,54px);line-height:.98;letter-spacing:-.5px}
+.herotxt p{margin:0;color:#d6dce7;font-size:15px}
+.badge{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px;margin-left:8px;vertical-align:middle;letter-spacing:.5px}
+.thumbs{display:flex;gap:10px;padding:12px;background:var(--bg2);overflow-x:auto}
+.thumbs button{border:2px solid transparent;padding:0;border-radius:12px;overflow:hidden;background:none;cursor:pointer;flex:0 0 auto}
+.thumbs button.on{border-color:var(--red)}
+.thumbs img{width:118px;height:74px;object-fit:cover;display:block}
+nav.tabs{display:flex;gap:8px;margin:18px 0;overflow-x:auto;padding-bottom:2px}
+nav.tabs button{border:1px solid var(--line);background:var(--card);color:var(--mut);padding:11px 16px;border-radius:999px;cursor:pointer;font-weight:700;white-space:nowrap}
+nav.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+section.page{display:none}section.page.on{display:block;animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h2{margin:0 0 6px;font-size:18px}.card h3{margin:0 0 8px;font-size:15px}.mut{color:var(--mut);font-size:13px;line-height:1.5}
+.kpi .lab{color:var(--mut);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800}
+.kpi .val{font-size:30px;font-weight:900;margin:6px 0 2px;letter-spacing:-.5px}.kpi .sub{color:var(--mut);font-size:13px}
+.verdict{border-color:#5c1d24;background:linear-gradient(135deg,#2b1218,#1a1e27 60%)}
+.verdict .big{font-size:clamp(24px,4.5vw,36px);font-weight:900;line-height:1.1}.verdict .big em{color:var(--green);font-style:normal}
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:var(--mut);padding:9px 18px;border-radius:999px;cursor:pointer;font-weight:800}
+.seg button.on{background:var(--silver);color:#11141a}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:11px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-size:11px;letter-spacing:1.2px;text-transform:uppercase}th:first-child,td:first-child{text-align:left}
+tr.best td{background:rgba(47,210,125,.08)}tr.best td:first-child{box-shadow:inset 4px 0 var(--green)}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.4px}
+.pill.e{background:rgba(47,210,125,.16);color:#63e6a4}.pill.g{background:rgba(255,176,32,.16);color:#ffc95e}.pill.a{background:rgba(77,163,255,.16);color:#8fc2ff}
+label.f{display:block;font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.6px;text-transform:uppercase;margin:0 0 6px}
+input,select{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:12px;outline:none}
+input:focus,select:focus{border-color:var(--red)}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;cursor:pointer;background:var(--red);color:#fff}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}
+.btn.small{padding:7px 11px;font-size:13px;border-radius:9px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+canvas{width:100%;height:220px;display:block}
+.bar{height:10px;background:var(--bg2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--amber));border-radius:99px}
+input[type=range]{padding:0;accent-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#222938;color:#fff;border:1px solid var(--line);padding:13px 18px;border-radius:14px;z-index:60;transition:.3s;max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.toast.show{transform:translateX(-50%)}
+.note{border-left:4px solid var(--amber);background:rgba(255,176,32,.07);padding:12px 14px;border-radius:0 12px 12px 0;font-size:13.5px;line-height:1.55;color:#e8dfca}
+#fab{position:fixed;right:18px;bottom:20px;z-index:50;border:0;border-radius:999px;background:var(--red);color:#fff;font-size:19px;font-weight:900;padding:16px 20px;box-shadow:0 14px 34px rgba(232,38,47,.45);cursor:pointer}
+footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.7}
+@media(max-width:860px){.grid{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.heroimg{aspect-ratio:4/3}.sync{display:none}}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.kpi .val{font-size:23px}.form{grid-template-columns:1fr}.thumbs img{width:96px;height:62px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <img class="logo" src="icon.svg" alt="Logo Civic do Luis">
+  <div class="brand"><b>CIVIC DO LUIS</b><span>1.8 Flex · Manual</span></div>
+  <div class="sync"><b><span class="dot" id="syncDot"></span><span id="syncTxt">Modo local</span></b><span id="syncSub">dados neste aparelho</span></div>
+</div></header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="heroimg">
+      <img id="heroImg" alt="Honda Civic prata do Luis">
+      <div class="herotxt">
+        <div class="kicker">Painel de consumo</div>
+        <h1>Civic 1.8 Flex <span class="badge">MANUAL</span></h1>
+        <p>Prata, roda preta, aerofólio e insulfilm — e agora com os números na ponta do dedo.</p>
+      </div>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-p="geral" class="on">Visão geral</button>
+    <button data-p="comp">Comparativo</button>
+    <button data-p="abast">Abastecimentos</button>
+    <button data-p="viagem">Simular viagem</button>
+    <button data-p="ajustes">Ajustes e sincronização</button>
+  </nav>
+
+  <!-- GERAL -->
+  <section class="page on" id="p-geral">
+    <div class="grid" id="kpis"></div>
+    <div style="height:14px"></div>
+    <div class="grid2">
+      <div class="card verdict"><h2>⛽ Veredito do tanque</h2><div class="big" id="verdict"></div><p class="mut" id="verdictSub"></p></div>
+      <div class="card"><h2>Autonomia com tanque cheio</h2><p class="mut" id="tankSub"></p><div id="tankBars"></div></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="grid2">
+      <div class="card"><h2>Gasto por mês</h2><canvas id="chMes" width="640" height="300"></canvas><p class="mut">Soma dos abastecimentos lançados em cada mês.</p></div>
+      <div class="card"><h2>Preço pago por litro</h2><canvas id="chPreco" width="640" height="300"></canvas><p class="mut">Cada ponto é um abastecimento. Verde = etanol, amarelo = gasolina.</p></div>
+    </div>
+  </section>
+
+  <!-- COMPARATIVO -->
+  <section class="page" id="p-comp">
+    <div class="card">
+      <div class="row"><div><h2>Comparativo de abastecimento</h2><p class="mut" style="margin:0">A mesma conta da sua planilha, só que viva: mudou o preço no posto, muda aqui e o veredito recalcula na hora.</p></div><div class="sp"></div>
+      <div class="seg" id="segModo"><button data-m="cidade" class="on">🏙️ Cidade</button><button data-m="estrada">🛣️ Estrada</button></div></div>
+      <div style="height:16px"></div>
+      <div class="form" id="compForm"></div>
+      <div style="overflow-x:auto;margin-top:8px"><table id="compTable"></table></div>
+      <p class="mut" id="compNote"></p>
+    </div>
+    <div style="height:14px"></div>
+    <div class="grid3" id="tankCards"></div>
+  </section>
+
+  <!-- ABASTECIMENTOS -->
+  <section class="page" id="p-abast">
+    <div class="card">
+      <h2 id="formTitle">Novo abastecimento</h2>
+      <div class="form">
+        <div><label class="f">Data</label><input type="date" id="fData"></div>
+        <div><label class="f">Combustível</label><select id="fComb"><option>ETANOL</option><option>GASOLINA</option><option>GASOLINA ADTV.</option></select></div>
+        <div><label class="f">Preço do litro (R$)</label><input type="number" inputmode="decimal" step="0.01" min="0" id="fPreco" placeholder="4,39"></div>
+        <div><label class="f">Valor abastecido (R$)</label><input type="number" inputmode="decimal" step="0.01" min="0" id="fValor" placeholder="100,00"></div>
+        <div><label class="f">Odômetro atual (km) — p/ consumo real</label><input type="number" inputmode="numeric" step="1" min="0" id="fOdo" placeholder="ex.: 182450"></div>
+        <div><label class="f">Tanque</label><label class="mut" style="display:flex;gap:8px;align-items:center;padding:12px 0"><input type="checkbox" id="fCheio" style="width:auto"> Enchi o tanque (bomba desarmou)</label></div>
+      </div>
+      <div class="row" style="margin-top:12px"><span class="mut">Valor rápido:</span>
+      <button class="btn sec small" data-valor="50">R$ 50</button><button class="btn sec small" data-valor="100">R$ 100</button>
+      <button class="btn sec small" data-valor="150">R$ 150</button><button class="btn sec small" data-valor="200">R$ 200</button>
+      <button class="btn sec small" id="btnEncher">Encher o tanque</button></div>
+      <p class="mut" id="fPreview"></p>
+      <div class="row"><button class="btn" id="btnSalvar">Salvar abastecimento</button>
+      <button class="btn ghost" id="btnCancelar" style="display:none">Cancelar edição</button></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="grid3" id="totComb"></div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <div class="row"><h2 style="margin:0">Histórico</h2><div class="sp"></div>
+      <select id="filtro" style="width:auto"><option value="">Todos os combustíveis</option><option>ETANOL</option><option>GASOLINA</option><option>GASOLINA ADTV.</option></select></div>
+      <div style="overflow-x:auto"><table id="histTable"></table></div>
+    </div>
+  </section>
+
+  <!-- VIAGEM -->
+  <section class="page" id="p-viagem">
+    <div class="card">
+      <h2>🛣️ Quanto custa essa viagem?</h2>
+      <p class="mut">Informe a distância e quanto dela é estrada. O painel usa os preços e consumos do comparativo.</p>
+      <div class="form" style="grid-template-columns:1fr 1fr">
+        <div><label class="f">Distância total (km)</label><input type="number" id="vKm" value="300" min="0" step="10"></div>
+        <div><label class="f">Trecho em estrada: <span id="vPctLab">80%</span></label><input type="range" id="vPct" min="0" max="100" value="80"></div>
+      </div>
+      <div style="overflow-x:auto;margin-top:10px"><table id="tripTable"></table></div>
+      <p class="mut" id="tripNote"></p>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="page" id="p-ajustes">
+    <div class="grid2">
+      <div class="card">
+        <h2>🔐 Sincronização (repositório privado)</h2>
+        <p class="mut">Igual aos seus outros painéis: o código fica público e fora das buscas, mas os dados moram no repositório privado <b>civic-dados</b>. Cole aqui um token do GitHub restrito <b>somente</b> a esse repositório (permissão de leitura e escrita em Contents). Quem tem o token, tem os dados — não compartilhe.</p>
+        <label class="f">Token do GitHub</label>
+        <input type="password" id="tk" placeholder="github_pat_..." autocomplete="off">
+        <label class="mut" style="display:flex;gap:8px;align-items:center;margin:12px 0"><input type="checkbox" id="tkLembrar" style="width:auto" checked> Lembrar neste aparelho</label>
+        <div class="row">
+          <button class="btn" id="btnConectar">Conectar e sincronizar</button>
+          <button class="btn sec" id="btnDesconectar">Desconectar</button>
+        </div>
+        <p class="mut" id="syncInfo"></p>
+      </div>
+      <div class="card">
+        <h2>💾 Backup</h2>
+        <p class="mut">Exporte um arquivo com todos os abastecimentos e configurações, ou restaure de um backup anterior.</p>
+        <div class="row">
+          <button class="btn sec" id="btnExportar">Exportar backup (.json)</button>
+          <label class="btn sec" style="cursor:pointer">Importar backup<input type="file" id="fileImport" accept=".json,application/json" hidden></label>
+        </div>
+        <div style="height:14px"></div>
+        <div class="note">Sem token conectado, o painel funciona 100% neste aparelho (modo local). Conectando, os dados passam a morar no repositório privado e acompanham você em qualquer celular ou PC.</div>
+        <div style="height:14px"></div>
+        <h3>Consumos usados nas projeções</h3>
+        <p class="mut" id="consResumo"></p>
+        <p class="mut">Para ajustar consumo, preço ou tamanho do tanque, use a aba <b>Comparativo</b> — tudo é salvo automaticamente.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Civic do Luis · painel pessoal de consumo · dados fora das buscas e sincronizados em repositório privado<br>Feito a partir da planilha CONSUMO.xlsx</footer>
+</div>
+<button id="fab" title="Novo abastecimento">⛽＋</button>
+<div class="toast" id="toast"></div>
+
+<script src="fotos.js"></script>
+<script>
+"use strict";
+const COMBS=["ETANOL","GASOLINA","GASOLINA ADTV."];
+const PILL={"ETANOL":"e","GASOLINA":"g","GASOLINA ADTV.":"a"};
+const LS="civicConsumoV1", TKLS="civicConsumoToken";
+const PADRAO={versao:1,
+ config:{valorAbast:339.50,tanque:50,
+  precos:{"ETANOL":4.39,"GASOLINA":6.79,"GASOLINA ADTV.":6.99},
+  consumo:{cidade:{"ETANOL":7,"GASOLINA":9,"GASOLINA ADTV.":8},
+           estrada:{"ETANOL":9,"GASOLINA":13,"GASOLINA ADTV.":13}}},
+ abastecimentos:[]};
+let S=carregarLocal(), modo="cidade", editId=null, fotoIdx=0;
+let sync={token:localStorage.getItem(TKLS)||sessionStorage.getItem(TKLS)||"",sha:null,conectado:false,timer:null};
+
+const $=id=>document.getElementById(id);
+const BRL=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const NUM=(v,d=2)=>v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3400)}
+function carregarLocal(){try{const r=JSON.parse(localStorage.getItem(LS));if(r&&r.config&&Array.isArray(r.abastecimentos))return r}catch(e){}return JSON.parse(JSON.stringify(PADRAO))}
+function salvarLocal(){localStorage.setItem(LS,JSON.stringify(S))}
+function salvar(){salvarLocal();render();agendarSync()}
+const litros=a=>a.preco>0?a.valor/a.preco:0;
+const proj=(a,m)=>litros(a)*(S.config.consumo[m][a.combustivel]||0);
+const custoKm=(comb,m)=>S.config.precos[comb]/(S.config.consumo[m][comb]||1);
+/* Consumo real: km rodados desde o abastecimento anterior ÷ litros colocados agora.
+   Preciso quando os dois abastecimentos encheram o tanque (método tanque cheio);
+   sem isso, é uma estimativa e o painel avisa. */
+function consumoReal(absOrdenados){
+ const mapa={};let anterior=null;
+ for(const a of absOrdenados){
+  if(a.odometro>0&&anterior&&a.odometro>anterior.odometro&&litros(a)>0){
+   const km=a.odometro-anterior.odometro;
+   mapa[a.id]={km,kmL:km/litros(a),confiavel:!!(a.tanqueCheio&&anterior.tanqueCheio),
+               custoKmReal:a.valor/km,desde:anterior.data};
+  }
+  if(a.odometro>0)anterior=a;
+ }
+ return mapa;
+}
+function consumoRealMedio(absOrdenados){
+ const comOdo=absOrdenados.filter(a=>a.odometro>0);
+ if(comOdo.length<2)return null;
+ const primeiro=comOdo[0],ultimo=comOdo[comOdo.length-1];
+ const km=ultimo.odometro-primeiro.odometro;
+ const lts=absOrdenados.filter(a=>a!==primeiro&&a.data>=primeiro.data&&a.data<=ultimo.data)
+   .reduce((s,a)=>s+litros(a),0);
+ return km>0&&lts>0?{km,litros:lts,kmL:km/lts}:null;
+}
+function melhor(m){return COMBS.reduce((b,c)=>custoKm(c,m)<custoKm(b,m)?c:b,COMBS[0])}
+function dataBR(iso){if(!iso)return"—";const[y,m,d]=iso.split("-");return d+"/"+m+"/"+y}
+
+/* fotos */
+function renderFotos(){
+ const f=window.CIVIC_FOTOS||[];if(!f.length)return;
+ $("heroImg").src=f[fotoIdx].src;$("heroImg").alt="Civic do Luis — "+f[fotoIdx].label;
+ $("thumbs").innerHTML=f.map((x,i)=>`<button class="${i===fotoIdx?'on':''}" data-i="${i}" title="${esc(x.label)}"><img src="${x.src}" alt="${esc(x.label)}"></button>`).join("");
+ $("thumbs").querySelectorAll("button").forEach(b=>b.onclick=()=>{fotoIdx=+b.dataset.i;renderFotos()});
+}
+setInterval(()=>{const f=window.CIVIC_FOTOS||[];if(f.length&&!document.hidden){fotoIdx=(fotoIdx+1)%f.length;renderFotos()}},7000);
+
+/* abas */
+$("tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+ $("tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("section.page").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.p));
+ render();
+});
+$("segModo").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+ modo=b.dataset.m;$("segModo").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));render();
+});
+
+/* render geral */
+function render(){
+ const abs=[...S.abastecimentos].sort((a,b)=>a.data<b.data?-1:1);
+ const totV=abs.reduce((s,a)=>s+a.valor,0), totL=abs.reduce((s,a)=>s+litros(a),0);
+ const projU=abs.reduce((s,a)=>s+proj(a,"cidade"),0), projE=abs.reduce((s,a)=>s+proj(a,"estrada"),0);
+ const ult=abs[abs.length-1];
+ $("kpis").innerHTML=[
+  ["Total abastecido",BRL(totV),abs.length+" abastecimento(s) lançados"],
+  ["Litros no tanque (histórico)",NUM(totL,1)+" L","média de "+(abs.length?NUM(totL/abs.length,1):"0")+" L por parada"],
+  ["Projeção cidade",NUM(projU,0)+" km","com o combustível já comprado"],
+  ["Projeção estrada",NUM(projE,0)+" km",ult?("último: "+dataBR(ult.data)+" · "+ult.combustivel.toLowerCase()):"nenhum lançamento ainda"]
+ ].map(x=>`<div class="card kpi"><div class="lab">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join("");
+
+ const cr=consumoReal(abs), crMedio=consumoRealMedio(abs);
+ const ultimoReal=[...abs].reverse().find(a=>cr[a.id]);
+ $("kpis").innerHTML+=`<div class="card kpi" style="grid-column:span 2"><div class="lab">🎯 Consumo real (odômetro)</div>
+  <div class="val">${ultimoReal?NUM(cr[ultimoReal.id].kmL,2)+" km/l":"—"}</div>
+  <div class="sub">${ultimoReal
+    ?`último trecho: ${NUM(cr[ultimoReal.id].km,0)} km rodados desde ${dataBR(cr[ultimoReal.id].desde)} · ${BRL(cr[ultimoReal.id].custoKmReal)}/km ${cr[ultimoReal.id].confiavel?"· método tanque cheio ✅":"· estimativa (tanque não cheio)"}`
+    :"lance o odômetro em dois abastecimentos seguidos que eu calculo o consumo de verdade, sem projeção"}
+  ${crMedio?`<br>média geral real: <b style="color:var(--txt)">${NUM(crMedio.kmL,2)} km/l</b> em ${NUM(crMedio.km,0)} km e ${NUM(crMedio.litros,1)} L`:""}</div></div>`;
+ const mc=melhor("cidade"), me=melhor("estrada");
+ const ecoC=(custoKm("GASOLINA","cidade")-custoKm("ETANOL","cidade"))*1000;
+ const ecoE=(custoKm("GASOLINA","estrada")-custoKm("ETANOL","estrada"))*1000;
+ const ratio=S.config.precos["ETANOL"]/S.config.precos["GASOLINA"]*100;
+ $("verdict").innerHTML = mc===me
+   ? `Hoje compensa <em>${mc==="ETANOL"?"ETANOL":mc}</em> na cidade e na estrada`
+   : `Cidade: <em>${mc}</em> · Estrada: <em>${me}</em>`;
+ $("verdictSub").innerHTML=`Etanol a ${BRL(S.config.precos["ETANOL"])} está a <b>${NUM(ratio,1)}%</b> do preço da gasolina (${BRL(S.config.precos["GASOLINA"])}). `+
+  `Pelos seus consumos reais, rodar 1.000 km no etanol sai <b>${BRL(Math.abs(ecoC))} ${ecoC>=0?"mais barato":"mais caro"}</b> na cidade e <b>${BRL(Math.abs(ecoE))} ${ecoE>=0?"mais barato":"mais caro"}</b> na estrada do que na gasolina.`;
+
+ $("tankSub").textContent=`Tanque de ${NUM(S.config.tanque,0)} L · autonomia estimada por combustível`;
+ const maxKm=Math.max(...COMBS.map(c=>S.config.tanque*S.config.consumo.estrada[c]));
+ $("tankBars").innerHTML=COMBS.map(c=>{
+   const kc=S.config.tanque*S.config.consumo.cidade[c], ke=S.config.tanque*S.config.consumo.estrada[c];
+   return `<div style="margin:12px 0"><div class="row"><span class="pill ${PILL[c]}">${c}</span><span class="mut">cidade <b style="color:var(--txt)">${NUM(kc,0)} km</b> · estrada <b style="color:var(--txt)">${NUM(ke,0)} km</b></span><span class="sp"></span><b>${BRL(S.config.tanque*S.config.precos[c])}</b></div>
+   <div class="bar" style="margin-top:6px"><i style="width:${Math.round(ke/maxKm*100)}%"></i></div></div>`}).join("");
+
+ desenharMes(abs); desenharPreco(abs);
+ renderComp(); renderHist(abs); renderViagem(); renderAjustes();
+}
+
+function eixo(ctx,w,h){ctx.strokeStyle="#2b3242";ctx.fillStyle="#9aa5b8";ctx.font="12px system-ui";ctx.beginPath();ctx.moveTo(44,10);ctx.lineTo(44,h-28);ctx.lineTo(w-8,h-28);ctx.stroke()}
+function desenharMes(abs){
+ const cv=$("chMes"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);eixo(ctx,w,h);
+ const meses={};abs.forEach(a=>{const k=a.data.slice(0,7);meses[k]=(meses[k]||0)+a.valor});
+ const ks=Object.keys(meses).sort();if(!ks.length){ctx.fillText("Sem abastecimentos lançados ainda.",60,60);return}
+ const max=Math.max(...ks.map(k=>meses[k]))*1.15,bw=Math.min(72,(w-70)/ks.length-14);
+ ks.forEach((k,i)=>{const x=58+i*((w-70)/ks.length),bh=(h-60)*meses[k]/max;
+  const g=ctx.createLinearGradient(0,h-28-bh,0,h-28);g.addColorStop(0,"#ff4750");g.addColorStop(1,"#8f1219");
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,h-28-bh,bw,bh,6);ctx.fill();
+  ctx.fillStyle="#f2f4f8";ctx.font="bold 12px system-ui";ctx.fillText(BRL(meses[k]),x,h-36-bh);
+  ctx.fillStyle="#9aa5b8";ctx.font="12px system-ui";const[y,m]=k.split("-");ctx.fillText(m+"/"+y.slice(2),x,h-10)});
+}
+function desenharPreco(abs){
+ const cv=$("chPreco"),ctx=cv.getContext("2d"),w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);eixo(ctx,w,h);
+ if(!abs.length){ctx.fillText("Sem abastecimentos lançados ainda.",60,60);return}
+ const ps=abs.map(a=>a.preco),min=Math.min(...ps)*.92,max=Math.max(...ps)*1.06;
+ const X=i=>58+i*(w-90)/Math.max(1,abs.length-1), Y=p=>h-40-(h-80)*(p-min)/(max-min||1);
+ ctx.strokeStyle="#4da3ff";ctx.lineWidth=2;ctx.beginPath();
+ abs.forEach((a,i)=>i?ctx.lineTo(X(i),Y(a.preco)):ctx.moveTo(X(i),Y(a.preco)));ctx.stroke();
+ abs.forEach((a,i)=>{ctx.fillStyle=a.combustivel==="ETANOL"?"#2fd27d":"#ffb020";
+  ctx.beginPath();ctx.arc(X(i),Y(a.preco),5,0,7);ctx.fill();
+  ctx.fillStyle="#f2f4f8";ctx.font="bold 11px system-ui";ctx.fillText(NUM(a.preco),X(i)-12,Y(a.preco)-11);
+  ctx.fillStyle="#9aa5b8";ctx.font="11px system-ui";ctx.fillText(dataBR(a.data).slice(0,5),X(i)-14,h-10)});
+}
+
+/* comparativo */
+function renderComp(){
+ const c=S.config;
+ $("compForm").innerHTML=
+  `<div><label class="f">Valor do abastecimento (R$)</label><input type="number" step="0.01" min="0" id="cValor" value="${c.valorAbast}"></div>
+   <div><label class="f">Tanque (litros)</label><input type="number" step="1" min="1" id="cTanque" value="${c.tanque}"></div>`+
+  COMBS.map(x=>`<div><label class="f">${x} — preço/L e km/l (${modo})</label>
+    <div class="row" style="flex-wrap:nowrap"><input type="number" step="0.01" min="0" data-preco="${x}" value="${c.precos[x]}" title="Preço por litro">
+    <input type="number" step="0.1" min="0" data-cons="${x}" value="${c.consumo[modo][x]}" title="Consumo km/l"></div></div>`).join("");
+ $("cValor").onchange=e=>{c.valorAbast=+e.target.value||0;salvar()};
+ $("cTanque").onchange=e=>{c.tanque=+e.target.value||50;salvar()};
+ document.querySelectorAll("[data-preco]").forEach(i=>i.onchange=()=>{c.precos[i.dataset.preco]=+i.value||0;salvar()});
+ document.querySelectorAll("[data-cons]").forEach(i=>i.onchange=()=>{c.consumo[modo][i.dataset.cons]=+i.value||0;salvar()});
+
+ const base=COMBS[0], baseKm=c.valorAbast/c.precos[base]*c.consumo[modo][base];
+ const best=melhor(modo);
+ $("compTable").innerHTML=`<tr><th>Combustível</th><th>km/l</th><th>Preço/L</th><th>Litros</th><th>Projeção km</th><th>Custo/km</th><th>Dif. vs etanol</th></tr>`+
+  COMBS.map(x=>{const l=c.valorAbast/c.precos[x],km=l*c.consumo[modo][x],dif=km-baseKm;
+   return `<tr class="${x===best?'best':''}"><td><span class="pill ${PILL[x]}">${x}</span>${x===best?' 🏆':''}</td>
+   <td>${NUM(c.consumo[modo][x],1)}</td><td>${BRL(c.precos[x])}</td><td>${NUM(l,1)} L</td><td><b>${NUM(km,0)} km</b></td>
+   <td>${BRL(custoKm(x,modo))}</td><td style="color:${dif>=0?'var(--green)':'var(--red2)'}">${x===base?'—':(dif>0?'+':'')+NUM(dif,0)+' km'}</td></tr>`}).join("");
+ const limiar=c.consumo[modo]["ETANOL"]/c.consumo[modo]["GASOLINA"]*100;
+ $("compNote").innerHTML=`Com ${BRL(c.valorAbast)} no bolso, o melhor custo por km em <b>${modo}</b> é <b>${best}</b>. `+
+  `Pelos seus consumos (${NUM(c.consumo[modo]["ETANOL"],1)} vs ${NUM(c.consumo[modo]["GASOLINA"],1)} km/l), o etanol compensa enquanto estiver abaixo de <b>${NUM(limiar,1)}%</b> do preço da gasolina — a famosa regra dos 70% é só uma aproximação; aqui a conta usa o consumo real do seu Civic.`;
+ $("tankCards").innerHTML=COMBS.map(x=>`<div class="card kpi"><div class="lab">Encher o tanque · ${x}</div>
+   <div class="val">${BRL(c.tanque*c.precos[x])}</div>
+   <div class="sub">${NUM(c.tanque,0)} L × ${BRL(c.precos[x])} · autonomia ${NUM(c.tanque*c.consumo.cidade[x],0)} km cidade / ${NUM(c.tanque*c.consumo.estrada[x],0)} km estrada</div></div>`).join("");
+}
+
+/* histórico */
+function renderHist(abs){
+ $("totComb").innerHTML=COMBS.map(x=>{
+  const l=abs.filter(a=>a.combustivel===x);
+  const v=l.reduce((s,a)=>s+a.valor,0),li=l.reduce((s,a)=>s+litros(a),0);
+  const pm=l.length?l.reduce((s,a)=>s+a.preco,0)/l.length:0;
+  return `<div class="card kpi"><div class="lab"><span class="pill ${PILL[x]}">${x}</span></div>
+   <div class="val">${BRL(v)}</div><div class="sub">${NUM(li,1)} L · ${l.length} vez(es) · preço médio ${pm?BRL(pm):"—"}<br>
+   projeção ${NUM(l.reduce((s,a)=>s+proj(a,"cidade"),0),0)} km cidade / ${NUM(l.reduce((s,a)=>s+proj(a,"estrada"),0),0)} km estrada</div></div>`}).join("");
+ const cr=consumoReal(abs);
+ const f=$("filtro").value;
+ const lista=[...abs].reverse().filter(a=>!f||a.combustivel===f);
+ $("histTable").innerHTML=`<tr><th>Data</th><th>Combustível</th><th>Preço/L</th><th>Valor</th><th>Litros</th><th>Odômetro</th><th>Km rodados</th><th>🎯 Consumo real</th><th>Proj. cidade</th><th>Proj. estrada</th><th></th></tr>`+
+  (lista.length?lista.map(a=>`<tr><td>${dataBR(a.data)}</td><td><span class="pill ${PILL[a.combustivel]}">${a.combustivel}</span></td>
+   <td>${BRL(a.preco)}</td><td>${BRL(a.valor)}</td><td>${NUM(litros(a),2)} L</td>
+   <td>${a.odometro?NUM(a.odometro,0)+" km":"—"}${a.tanqueCheio?' <span class="pill e" title="Tanque cheio">cheio</span>':''}</td>
+   <td>${cr[a.id]?NUM(cr[a.id].km,0)+" km":"—"}</td>
+   <td>${cr[a.id]?`<b style="color:var(--green)">${NUM(cr[a.id].kmL,2)} km/l</b>${cr[a.id].confiavel?" ✅":" ~"}`:"—"}</td>
+   <td>${NUM(proj(a,"cidade"),0)} km</td><td>${NUM(proj(a,"estrada"),0)} km</td>
+   <td><button class="btn sec small" data-edit="${a.id}">Editar</button> <button class="btn ghost small" data-del="${a.id}">Excluir</button></td></tr>`).join("")
+  :`<tr><td colspan="11" style="text-align:center;color:var(--mut)">Nenhum abastecimento aqui ainda. Lance o primeiro ali em cima ⛽</td></tr>`);
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editar(b.dataset.edit));
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+   if(confirm("Excluir este abastecimento?")){S.abastecimentos=S.abastecimentos.filter(a=>a.id!==b.dataset.del);salvar();toast("Abastecimento excluído.")}});
+}
+function previewForm(){
+ const p=+$("fPreco").value,v=+$("fValor").value,comb=$("fComb").value,odo=+$("fOdo").value;
+ if(!(p>0&&v>0)){$("fPreview").textContent="Preencha preço e valor que eu calculo os litros, a projeção e o consumo real.";return}
+ let txt=`Isso dá ${NUM(v/p,2)} L · projeção de ${NUM(v/p*S.config.consumo.cidade[comb],0)} km na cidade e ${NUM(v/p*S.config.consumo.estrada[comb],0)} km na estrada.`;
+ const anteriores=[...S.abastecimentos].filter(a=>a.id!==editId&&a.odometro>0)
+   .sort((a,b)=>a.data<b.data?-1:1);
+ const ant=anteriores[anteriores.length-1];
+ if(odo>0&&ant&&odo>ant.odometro){
+  const km=odo-ant.odometro;
+  txt+=` 🎯 Consumo real desde ${dataBR(ant.data)}: ${NUM(km,0)} km ÷ ${NUM(v/p,2)} L = ${NUM(km/(v/p),2)} km/l${($("fCheio").checked&&ant.tanqueCheio)?" (tanque cheio ✅)":" (estimativa — encha o tanque p/ precisão)"}.`;
+ }else if(odo>0&&!ant){
+  txt+=" 🎯 Odômetro registrado: no próximo abastecimento eu já calculo o consumo real do trecho.";
+ }
+ $("fPreview").textContent=txt;
+}
+["fPreco","fValor","fComb","fOdo","fCheio"].forEach(id=>$(id).addEventListener("input",previewForm));
+$("fComb").addEventListener("change",()=>{$("fPreco").value=S.config.precos[$("fComb").value];previewForm()});
+function limparForm(){editId=null;$("formTitle").textContent="Novo abastecimento";$("btnSalvar").textContent="Salvar abastecimento";
+ $("btnCancelar").style.display="none";$("fValor").value="";$("fOdo").value="";$("fCheio").checked=false;$("fData").value=new Date().toISOString().slice(0,10);
+ const ult=[...S.abastecimentos].sort((a,b)=>a.data<b.data?-1:1).pop();
+ if(ult){$("fComb").value=ult.combustivel;$("fPreco").value=ult.preco}
+ else $("fPreco").value=S.config.precos[$("fComb").value];previewForm()}
+function editar(id){const a=S.abastecimentos.find(x=>x.id===id);if(!a)return;editId=id;
+ $("formTitle").textContent="Editar abastecimento";$("btnSalvar").textContent="Salvar alterações";$("btnCancelar").style.display="";
+ $("fData").value=a.data;$("fComb").value=a.combustivel;$("fPreco").value=a.preco;$("fValor").value=a.valor;
+ $("fOdo").value=a.odometro||"";$("fCheio").checked=!!a.tanqueCheio;previewForm();
+ window.scrollTo({top:0,behavior:"smooth"})}
+$("btnCancelar").onclick=limparForm;
+$("btnSalvar").onclick=()=>{
+ const data=$("fData").value,comb=$("fComb").value,preco=+$("fPreco").value,valor=+$("fValor").value;
+ const odometro=+$("fOdo").value||null,tanqueCheio=$("fCheio").checked;
+ if(!data||!(preco>0)||!(valor>0)){toast("Preencha data, preço e valor 😉");return}
+ if(editId){Object.assign(S.abastecimentos.find(a=>a.id===editId),{data,combustivel:comb,preco,valor,odometro,tanqueCheio});toast("Abastecimento atualizado ✅")}
+ else{S.abastecimentos.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),data,combustivel:comb,preco,valor,odometro,tanqueCheio});toast("Abastecimento lançado ⛽")}
+ limparForm();salvar();
+};
+$("filtro").onchange=render;
+document.querySelectorAll("[data-valor]").forEach(b=>b.onclick=()=>{$("fValor").value=b.dataset.valor;previewForm()});
+$("btnEncher").onclick=()=>{const p=+$("fPreco").value||S.config.precos[$("fComb").value];
+ $("fValor").value=(S.config.tanque*p).toFixed(2);previewForm()};
+$("fab").onclick=()=>{document.querySelector('[data-p="abast"]').click();
+ setTimeout(()=>$("fValor").focus(),80)};
+
+/* viagem */
+function renderViagem(){
+ const km=+$("vKm").value||0,pct=+$("vPct").value;$("vPctLab").textContent=pct+"%";
+ const linhas=COMBS.map(x=>{
+  const cons=1/((pct/100)/S.config.consumo.estrada[x]+(1-pct/100)/S.config.consumo.cidade[x]);
+  const l=km/cons;return{x,cons,l,custo:l*S.config.precos[x]}});
+ const best=linhas.reduce((b,l)=>l.custo<b.custo?l:b,linhas[0]);
+ $("tripTable").innerHTML=`<tr><th>Combustível</th><th>Consumo médio</th><th>Litros</th><th>Custo da viagem</th><th>Diferença</th></tr>`+
+  linhas.map(l=>`<tr class="${l===best?'best':''}"><td><span class="pill ${PILL[l.x]}">${l.x}</span>${l===best?' 🏆':''}</td>
+   <td>${NUM(l.cons,1)} km/l</td><td>${NUM(l.l,1)} L</td><td><b>${BRL(l.custo)}</b></td>
+   <td>${l===best?'—':'+'+BRL(l.custo-best.custo)}</td></tr>`).join("");
+ $("tripNote").textContent=km?`Para ${NUM(km,0)} km (${pct}% estrada), o ${best.x.toLowerCase()} leva essa: ${NUM(best.l,1)} L e ${BRL(best.custo)} no total — ${BRL(best.custo/km)} por km.`:"";
+}
+$("vKm").addEventListener("input",renderViagem);$("vPct").addEventListener("input",renderViagem);
+
+/* ajustes / backup */
+function renderAjustes(){
+ const c=S.config.consumo;
+ $("consResumo").innerHTML=COMBS.map(x=>`<b>${x}</b>: ${NUM(c.cidade[x],1)} km/l cidade · ${NUM(c.estrada[x],1)} km/l estrada`).join("<br>");
+}
+$("btnExportar").onclick=()=>{
+ const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="civic-consumo-backup.json";a.click();URL.revokeObjectURL(a.href);toast("Backup exportado 💾")};
+$("fileImport").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ f.text().then(t=>{try{const r=JSON.parse(t);
+   if(!r.config||!Array.isArray(r.abastecimentos))throw 0;
+   S=r;salvar();toast("Backup importado ✅")}catch(_){toast("Arquivo inválido 😕")}});
+ e.target.value=""};
+
+/* sincronização GitHub (repositório privado civic-dados) */
+const API="https://api.github.com/repos/lolwiz/civic-dados/contents/civic-dados.json";
+function setSync(estado,txt,sub){$("syncDot").className="dot"+(estado?" "+estado:"");$("syncTxt").textContent=txt;$("syncSub").textContent=sub;$("syncInfo").textContent=txt+" — "+sub}
+async function gh(metodo,corpo){
+ const r=await fetch(API,{method:metodo,headers:{Authorization:"Bearer "+sync.token,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+  body:corpo?JSON.stringify(corpo):undefined});
+ if(r.status===404&&metodo==="GET")return null;
+ if(!r.ok)throw new Error("GitHub respondeu "+r.status);
+ return r.json();
+}
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+async function conectar(manual){
+ if(!sync.token){setSync("","Modo local","dados neste aparelho");return}
+ setSync("","Conectando…","buscando dados no repositório privado");
+ try{
+  const remoto=await gh("GET");
+  if(remoto){sync.sha=remoto.sha;const dados=JSON.parse(b64d(remoto.content));
+    if(dados.config&&Array.isArray(dados.abastecimentos)){S=dados;salvarLocal()}}
+  sync.conectado=true;render();
+  setSync("ok","Sincronizado","dados no repositório privado civic-dados");
+  if(manual)toast("Conectado e sincronizado ✅");
+  if(!remoto)await empurrar();
+ }catch(e){sync.conectado=false;setSync("err","Sem sincronizar","confira o token e a internet");if(manual)toast("Não consegui conectar: "+e.message)}
+}
+async function empurrar(){
+ if(!sync.conectado||!sync.token)return;
+ try{const corpo={message:"Atualiza dados do painel Civic",content:b64e(JSON.stringify(S,null,2))};
+  if(sync.sha)corpo.sha=sync.sha;
+  const r=await gh("PUT",corpo);sync.sha=r.content.sha;
+  setSync("ok","Sincronizado","salvo agora no repositório privado");
+ }catch(e){setSync("err","Falha ao salvar","tentando de novo na próxima alteração");
+  try{const remoto=await gh("GET");if(remoto)sync.sha=remoto.sha}catch(_){}}
+}
+function agendarSync(){if(!sync.conectado)return;clearTimeout(sync.timer);
+ setSync("","Salvando…","enviando para o repositório privado");sync.timer=setTimeout(empurrar,900)}
+$("btnConectar").onclick=()=>{
+ const tk=$("tk").value.trim();if(!tk){toast("Cole o token primeiro 🔐");return}
+ sync.token=tk;
+ if($("tkLembrar").checked){localStorage.setItem(TKLS,tk);sessionStorage.removeItem(TKLS)}
+ else{sessionStorage.setItem(TKLS,tk);localStorage.removeItem(TKLS)}
+ $("tk").value="";conectar(true)};
+$("btnDesconectar").onclick=()=>{sync.token="";sync.conectado=false;sync.sha=null;
+ localStorage.removeItem(TKLS);sessionStorage.removeItem(TKLS);
+ setSync("","Modo local","dados neste aparelho");toast("Desconectado. Os dados locais continuam aqui.")};
+
+renderFotos();limparForm();render();conectar(false);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

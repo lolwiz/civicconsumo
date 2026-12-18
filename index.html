@@ -62,6 +62,17 @@ input[type=range]{padding:0;accent-color:var(--red)}
 .toast.show{transform:translateX(-50%)}
 .note{border-left:4px solid var(--amber);background:rgba(217,138,0,.1);padding:12px 14px;border-radius:0 12px 12px 0;font-size:13.5px;line-height:1.55;color:#5c4a12}
 #fab{position:fixed;right:18px;bottom:20px;z-index:50;border:0;border-radius:999px;background:linear-gradient(135deg,#2f83e6,#0b4ea2);color:#fff;font-size:19px;font-weight:900;padding:16px 20px;box-shadow:0 14px 34px rgba(22,99,199,.4);cursor:pointer}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(19,38,63,.45);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:linear-gradient(180deg,#ffffff,#eef4fb);color:var(--txt);width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:22px;box-shadow:0 -18px 50px rgba(19,38,63,.3);animation:sobe .25s}
+@keyframes sobe{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@media(min-width:640px){.modal{align-items:center}.sheet{border-radius:24px}}
+.sheet h2{margin:0 0 4px;font-size:22px}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.det div{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.det .lab{color:var(--mut);font-size:11px;letter-spacing:1.3px;text-transform:uppercase;font-weight:800}
+.det .val{font-size:19px;font-weight:900;margin-top:3px}
+tr.clicavel{cursor:pointer}tr.clicavel:active td{background:rgba(22,99,199,.1)}
 footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.7}
 @media(max-width:860px){.grid{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.sync{display:none}}
 @media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.kpi .val{font-size:23px}.form{grid-template-columns:1fr}}
@@ -147,7 +158,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-
     <div class="card">
       <div class="row"><h2 style="margin:0">Histórico</h2><div class="sp"></div>
       <select id="filtro" style="width:auto"><option value="">Todos os combustíveis</option><option>ETANOL</option><option>GASOLINA</option><option>GASOLINA ADTV.</option></select></div>
-      <div style="overflow-x:auto"><table id="histTable"></table></div>
+      <p class="mut" style="margin:6px 0 0">Toque num abastecimento pra ver os detalhes e a projeção.</p><div style="overflow-x:auto"><table id="histTable"></table></div>
     </div>
   </section>
 
@@ -174,7 +185,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-
     <div style="height:14px"></div>
     <div class="card">
       <h2>Histórico de trocas</h2>
-      <div style="overflow-x:auto"><table id="oleoTable"></table></div>
+      <p class="mut" style="margin:6px 0 0">Toque numa troca pra ver os detalhes.</p><div style="overflow-x:auto"><table id="oleoTable"></table></div>
     </div>
   </section>
 
@@ -227,6 +238,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-
   <footer>Civic do Luis · painel pessoal de consumo · dados fora das buscas e sincronizados em repositório privado<br>Feito a partir da planilha CONSUMO.xlsx</footer>
 </div>
 <button id="fab" title="Novo abastecimento">⛽＋</button>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -405,7 +417,7 @@ function renderHist(abs){
  const f=$("filtro").value;
  const lista=[...abs].reverse().filter(a=>!f||a.combustivel===f);
  $("histTable").innerHTML=`<tr><th>Data</th><th>Combustível</th><th>Preço/L</th><th>Valor</th><th>Litros</th><th>Odômetro</th><th>Km rodados</th><th>🎯 Consumo real</th><th>Proj. cidade</th><th>Proj. estrada</th><th></th></tr>`+
-  (lista.length?lista.map(a=>`<tr><td>${dataBR(a.data)}</td><td><span class="pill ${PILL[a.combustivel]}">${a.combustivel}</span></td>
+  (lista.length?lista.map(a=>`<tr class="clicavel" data-det-abast="${a.id}"><td>${dataBR(a.data)}</td><td><span class="pill ${PILL[a.combustivel]}">${a.combustivel}</span></td>
    <td>${BRL(a.preco)}</td><td>${BRL(a.valor)}</td><td>${NUM(litros(a),2)} L</td>
    <td>${a.odometro?NUM(a.odometro,0)+" km":"—"}${a.tanqueCheio?' <span class="pill e" title="Tanque cheio">cheio</span>':''}</td>
    <td>${cr[a.id]?NUM(cr[a.id].km,0)+" km":"—"}</td>
@@ -413,8 +425,9 @@ function renderHist(abs){
    <td>${NUM(proj(a,"cidade"),0)} km</td><td>${NUM(proj(a,"estrada"),0)} km</td>
    <td><button class="btn sec small" data-edit="${a.id}">Editar</button> <button class="btn ghost small" data-del="${a.id}">Excluir</button></td></tr>`).join("")
   :`<tr><td colspan="11" style="text-align:center;color:var(--mut)">Nenhum abastecimento aqui ainda. Lance o primeiro ali em cima ⛽</td></tr>`);
- document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editar(b.dataset.edit));
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-det-abast]").forEach(tr=>tr.onclick=()=>detalheAbast(tr.dataset.detAbast));
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=e=>{e.stopPropagation();editar(b.dataset.edit)});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();
    if(confirm("Excluir este abastecimento?")){S.abastecimentos=S.abastecimentos.filter(a=>a.id!==b.dataset.del);salvar();toast("Abastecimento excluído.")}});
 }
 function previewForm(){
@@ -519,13 +532,14 @@ function renderOleo(abs){
     <p class="mut">${NUM(st.pct,0)}% do intervalo já rodado desde a última troca.</p>`;
  const trocas=[...S.oleo.trocas].sort((a,b)=>a.data<b.data?1:-1);
  $("oleoTable").innerHTML=`<tr><th>Data</th><th>Odômetro</th><th>Óleo</th><th>Filtro</th><th>Valor</th><th>Obs.</th><th></th></tr>`+
-  (trocas.length?trocas.map(t=>`<tr><td>${dataBR(t.data)}</td><td>${NUM(t.odometro,0)} km</td>
+  (trocas.length?trocas.map(t=>`<tr class="clicavel" data-det-oleo="${t.id}"><td>${dataBR(t.data)}</td><td>${NUM(t.odometro,0)} km</td>
    <td style="text-align:left">${esc(t.oleo||"—")}</td><td>${t.filtro?"✅ trocado":"—"}</td>
    <td>${t.valor?BRL(t.valor):"—"}</td><td style="text-align:left">${esc(t.obs||"")}</td>
    <td><button class="btn sec small" data-edit-oleo="${t.id}">Editar</button> <button class="btn ghost small" data-del-oleo="${t.id}">Excluir</button></td></tr>`).join("")
   :`<tr><td colspan="7" style="text-align:center;color:var(--mut)">Nenhuma troca lançada ainda 🛢️</td></tr>`);
- document.querySelectorAll("[data-edit-oleo]").forEach(b=>b.onclick=()=>editarOleo(b.dataset.editOleo));
- document.querySelectorAll("[data-del-oleo]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-det-oleo]").forEach(tr=>tr.onclick=()=>detalheOleo(tr.dataset.detOleo));
+ document.querySelectorAll("[data-edit-oleo]").forEach(b=>b.onclick=e=>{e.stopPropagation();editarOleo(b.dataset.editOleo)});
+ document.querySelectorAll("[data-del-oleo]").forEach(b=>b.onclick=e=>{e.stopPropagation();
    if(confirm("Excluir esta troca de óleo?")){S.oleo.trocas=S.oleo.trocas.filter(t=>t.id!==b.dataset.delOleo);salvar();toast("Troca excluída.")}});
 }
 function previewOleo(){
@@ -559,6 +573,68 @@ $("btnSalvarOleo").onclick=()=>{
  limparFormOleo();salvar();
 };
 
+
+/* cards de detalhe */
+function abrirSheet(html){$("sheet").innerHTML=html;$("modal").classList.add("on")}
+function fecharSheet(){$("modal").classList.remove("on")}
+$("modal").addEventListener("click",e=>{if(e.target.id==="modal")fecharSheet()});
+const detItem=(lab,val)=>`<div><div class="lab">${lab}</div><div class="val">${val}</div></div>`;
+function detalheAbast(id){
+ const abs=[...S.abastecimentos].sort((a,b)=>a.data<b.data?-1:1);
+ const a=abs.find(x=>x.id===id);if(!a)return;
+ const cr=consumoReal(abs)[id];
+ abrirSheet(`<div class="row"><h2>⛽ Abastecimento</h2><span class="sp"></span><span class="pill ${PILL[a.combustivel]}">${a.combustivel}</span></div>
+  <p class="mut" style="margin:0">${dataBR(a.data)}${a.tanqueCheio?" · tanque cheio ✅":""}</p>
+  <div class="det">
+   ${detItem("Valor pago",BRL(a.valor))}
+   ${detItem("Preço do litro",BRL(a.preco))}
+   ${detItem("Litros",NUM(litros(a),2)+" L")}
+   ${detItem("Odômetro",a.odometro?NUM(a.odometro,0)+" km":"—")}
+   ${detItem("Projeção cidade",NUM(proj(a,"cidade"),0)+" km")}
+   ${detItem("Projeção estrada",NUM(proj(a,"estrada"),0)+" km")}
+   ${detItem("Km rodados desde o anterior",cr?NUM(cr.km,0)+" km":"—")}
+   ${detItem("🎯 Consumo real",cr?NUM(cr.kmL,2)+" km/l"+(cr.confiavel?" ✅":" ~"):"—")}
+   ${detItem("Custo real por km",cr?BRL(cr.custoKmReal):"—")}
+   ${detItem("Consumo usado na projeção",NUM(S.config.consumo.cidade[a.combustivel],1)+" / "+NUM(S.config.consumo.estrada[a.combustivel],1)+" km/l")}
+  </div>
+  <p class="mut">Projeção = litros × consumo estimado (cidade/estrada). Consumo real = km rodados desde o abastecimento anterior ÷ litros colocados neste${cr?(cr.confiavel?", método tanque cheio ✅":", estimativa porque o tanque não encheu nos dois"):" — lance o odômetro em dois abastecimentos seguidos pra calcular"}.</p>
+  <div class="row"><button class="btn" id="dEditar">Editar</button>
+  <button class="btn ghost" id="dExcluir">Excluir</button><span class="sp"></span>
+  <button class="btn sec" id="dFechar">Fechar</button></div>`);
+ $("dFechar").onclick=fecharSheet;
+ $("dEditar").onclick=()=>{fecharSheet();document.querySelector('[data-p="abast"]').click();editar(id)};
+ $("dExcluir").onclick=()=>{if(confirm("Excluir este abastecimento?")){
+   S.abastecimentos=S.abastecimentos.filter(x=>x.id!==id);fecharSheet();salvar();toast("Abastecimento excluído.")}};
+}
+function detalheOleo(id){
+ const trocas=[...S.oleo.trocas].sort((a,b)=>a.data<b.data?-1:1);
+ const i=trocas.findIndex(x=>x.id===id);if(i<0)return;
+ const t=trocas[i],ant=trocas[i-1];
+ const proxKm=t.odometro+S.oleo.intervaloKm;
+ const d=new Date(t.data+"T12:00:00");d.setMonth(d.getMonth()+S.oleo.intervaloMeses);
+ const proxData=d.toISOString().slice(0,10);
+ abrirSheet(`<div class="row"><h2>🛢️ Troca de óleo</h2><span class="sp"></span><span class="pill a">${esc(t.oleo||"óleo")}</span></div>
+  <p class="mut" style="margin:0">${dataBR(t.data)}${t.obs?" · "+esc(t.obs):""}</p>
+  <div class="det">
+   ${detItem("Odômetro",NUM(t.odometro,0)+" km")}
+   ${detItem("Óleo usado",esc(t.oleo||"—"))}
+   ${detItem("Filtro de óleo",t.filtro?"✅ trocado":"não trocado")}
+   ${detItem("Valor pago",t.valor?BRL(t.valor):"—")}
+   ${detItem("Km desde a troca anterior",ant?NUM(t.odometro-ant.odometro,0)+" km":"—")}
+   ${detItem("Intervalo",NUM(S.oleo.intervaloKm,0)+" km / "+S.oleo.intervaloMeses+" meses")}
+   ${detItem("Próxima troca (km)",NUM(proxKm,0)+" km")}
+   ${detItem("Próxima troca (data)",dataBR(proxData))}
+  </div>
+  <p class="mut">Próxima troca pelo intervalo atual do painel: ${NUM(S.oleo.intervaloKm,0)} km ou ${S.oleo.intervaloMeses} meses a partir desta, o que vier primeiro.</p>
+  <div class="row"><button class="btn" id="dEditar">Editar</button>
+  <button class="btn ghost" id="dExcluir">Excluir</button><span class="sp"></span>
+  <button class="btn sec" id="dFechar">Fechar</button></div>`);
+ $("dFechar").onclick=fecharSheet;
+ $("dEditar").onclick=()=>{fecharSheet();document.querySelector('[data-p="oleo"]').click();editarOleo(id)};
+ $("dExcluir").onclick=()=>{if(confirm("Excluir esta troca de óleo?")){
+   S.oleo.trocas=S.oleo.trocas.filter(x=>x.id!==id);fecharSheet();salvar();toast("Troca excluída.")}};
+}
+
 /* ajustes / backup */
 function renderAjustes(){
  const c=S.config.consumo;
@@ -591,12 +667,22 @@ async function conectar(manual){
  setSync("","Conectando…","buscando dados no repositório privado");
  try{
   const remoto=await gh("GET");
-  if(remoto){sync.sha=remoto.sha;const dados=JSON.parse(b64d(remoto.content));
-    if(dados.config&&Array.isArray(dados.abastecimentos)){S=normalizar(dados);salvarLocal()}}
+  let precisaEmpurrar=false;
+  if(remoto){sync.sha=remoto.sha;const dados=normalizar(JSON.parse(b64d(remoto.content)));
+    if(dados.config&&Array.isArray(dados.abastecimentos)){
+     const uniao=(loc,rem)=>{const m=new Map(rem.map(x=>[x.id,x]));loc.forEach(x=>m.set(x.id,x));return[...m.values()]};
+     const antes=JSON.stringify(dados);
+     const temLocalNovo=S.abastecimentos.some(x=>!dados.abastecimentos.find(y=>y.id===x.id))
+       ||S.oleo.trocas.some(x=>!dados.oleo.trocas.find(y=>y.id===x.id));
+     S=normalizar({...dados,config:temLocalNovo?S.config:dados.config,
+       abastecimentos:uniao(S.abastecimentos,dados.abastecimentos),
+       oleo:{...(temLocalNovo?S.oleo:dados.oleo),trocas:uniao(S.oleo.trocas,dados.oleo.trocas)}});
+     precisaEmpurrar=JSON.stringify(S)!==antes;
+     salvarLocal()}}
   sync.conectado=true;render();
   setSync("ok","Sincronizado","dados no repositório privado civic-dados");
   if(manual)toast("Conectado e sincronizado ✅");
-  if(!remoto)await empurrar();
+  if(!remoto||precisaEmpurrar)await empurrar();
  }catch(e){sync.conectado=false;setSync("err","Sem sincronizar","confira o token e a internet");if(manual)toast("Não consegui conectar: "+e.message)}
 }
 async function empurrar(){
@@ -605,8 +691,12 @@ async function empurrar(){
   if(sync.sha)corpo.sha=sync.sha;
   const r=await gh("PUT",corpo);sync.sha=r.content.sha;
   setSync("ok","Sincronizado","salvo agora no repositório privado");
- }catch(e){setSync("err","Falha ao salvar","tentando de novo na próxima alteração");
-  try{const remoto=await gh("GET");if(remoto)sync.sha=remoto.sha}catch(_){}}
+ }catch(e){
+  try{const remoto=await gh("GET");if(remoto){sync.sha=remoto.sha;
+    const corpo={message:"Atualiza dados do painel Civic",content:b64e(JSON.stringify(S,null,2)),sha:sync.sha};
+    const r=await gh("PUT",corpo);sync.sha=r.content.sha;
+    setSync("ok","Sincronizado","salvo agora no repositório privado");return}}catch(_){}
+  setSync("err","Falha ao salvar","tentando de novo na próxima alteração")}
 }
 function agendarSync(){if(!sync.conectado)return;clearTimeout(sync.timer);
  setSync("","Salvando…","enviando para o repositório privado");sync.timer=setTimeout(empurrar,900)}

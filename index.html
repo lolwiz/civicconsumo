@@ -82,6 +82,7 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-
     <button data-p="geral" class="on">Visão geral</button>
     <button data-p="comp">Comparativo</button>
     <button data-p="abast">Abastecimentos</button>
+    <button data-p="oleo">🛢️ Troca de óleo</button>
     <button data-p="viagem">Simular viagem</button>
     <button data-p="ajustes">Ajustes e sincronização</button>
   </nav>
@@ -142,6 +143,33 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-
       <div class="row"><h2 style="margin:0">Histórico</h2><div class="sp"></div>
       <select id="filtro" style="width:auto"><option value="">Todos os combustíveis</option><option>ETANOL</option><option>GASOLINA</option><option>GASOLINA ADTV.</option></select></div>
       <div style="overflow-x:auto"><table id="histTable"></table></div>
+    </div>
+  </section>
+
+  <!-- OLEO -->
+  <section class="page" id="p-oleo">
+    <div class="card" id="oleoStatus"></div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h2 id="oleoFormTitle">Registrar troca de óleo</h2>
+      <div class="form">
+        <div><label class="f">Data da troca</label><input type="date" id="oData"></div>
+        <div><label class="f">Odômetro (km)</label><input type="number" inputmode="numeric" step="1" min="0" id="oOdo" placeholder="ex.: 182450"></div>
+        <div><label class="f">Óleo usado</label><input type="text" id="oOleo" placeholder="ex.: 5W-30 sintético"></div>
+        <div><label class="f">Valor pago (R$)</label><input type="number" inputmode="decimal" step="0.01" min="0" id="oValor" placeholder="ex.: 280,00"></div>
+        <div><label class="f">Trocar a cada (km)</label><input type="number" inputmode="numeric" step="500" min="0" id="oIntKm"></div>
+        <div><label class="f">Ou a cada (meses)</label><input type="number" inputmode="numeric" step="1" min="0" id="oIntMes"></div>
+        <div><label class="f">Filtro de óleo</label><label class="mut" style="display:flex;gap:8px;align-items:center;padding:12px 0"><input type="checkbox" id="oFiltro" style="width:auto" checked> Filtro trocado junto</label></div>
+        <div><label class="f">Observação (opcional)</label><input type="text" id="oObs" placeholder="ex.: oficina do Zé"></div>
+      </div>
+      <p class="mut" id="oPreview"></p>
+      <div class="row"><button class="btn" id="btnSalvarOleo">Salvar troca de óleo</button>
+      <button class="btn ghost" id="btnCancelarOleo" style="display:none">Cancelar edição</button></div>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h2>Histórico de trocas</h2>
+      <div style="overflow-x:auto"><table id="oleoTable"></table></div>
     </div>
   </section>
 
@@ -206,8 +234,11 @@ const PADRAO={versao:1,
   precos:{"ETANOL":4.39,"GASOLINA":6.79,"GASOLINA ADTV.":6.99},
   consumo:{cidade:{"ETANOL":7,"GASOLINA":9,"GASOLINA ADTV.":8},
            estrada:{"ETANOL":9,"GASOLINA":13,"GASOLINA ADTV.":13}}},
- abastecimentos:[]};
-let S=carregarLocal(), modo="cidade", editId=null, fotoIdx=0;
+ abastecimentos:[],
+ oleo:{intervaloKm:10000,intervaloMeses:6,trocas:[]}};
+let S=normalizar(carregarLocal()), modo="cidade", editId=null, editOleoId=null;
+function normalizar(d){if(!d.oleo)d.oleo={intervaloKm:10000,intervaloMeses:6,trocas:[]};
+ if(!Array.isArray(d.oleo.trocas))d.oleo.trocas=[];return d}
 let sync={token:localStorage.getItem(TKLS)||sessionStorage.getItem(TKLS)||"",sha:null,conectado:false,timer:null};
 
 const $=id=>document.getElementById(id);
@@ -280,6 +311,7 @@ function render(){
     ?`último trecho: ${NUM(cr[ultimoReal.id].km,0)} km rodados desde ${dataBR(cr[ultimoReal.id].desde)} · ${BRL(cr[ultimoReal.id].custoKmReal)}/km ${cr[ultimoReal.id].confiavel?"· método tanque cheio ✅":"· estimativa (tanque não cheio)"}`
     :"lance o odômetro em dois abastecimentos seguidos que eu calculo o consumo de verdade, sem projeção"}
   ${crMedio?`<br>média geral real: <b style="color:var(--txt)">${NUM(crMedio.kmL,2)} km/l</b> em ${NUM(crMedio.km,0)} km e ${NUM(crMedio.litros,1)} L`:""}</div></div>`;
+ $("kpis").innerHTML+=cardOleoResumo(abs);
  const mc=melhor("cidade"), me=melhor("estrada");
  const ecoC=(custoKm("GASOLINA","cidade")-custoKm("ETANOL","cidade"))*1000;
  const ecoE=(custoKm("GASOLINA","estrada")-custoKm("ETANOL","estrada"))*1000;
@@ -298,7 +330,7 @@ function render(){
    <div class="bar" style="margin-top:6px"><i style="width:${Math.round(ke/maxKm*100)}%"></i></div></div>`}).join("");
 
  desenharMes(abs); desenharPreco(abs);
- renderComp(); renderHist(abs); renderViagem(); renderAjustes();
+ renderComp(); renderHist(abs); renderOleo(abs); renderViagem(); renderAjustes();
 }
 
 function eixo(ctx,w,h){ctx.strokeStyle="#2b3242";ctx.fillStyle="#9aa5b8";ctx.font="12px system-ui";ctx.beginPath();ctx.moveTo(44,10);ctx.lineTo(44,h-28);ctx.lineTo(w-8,h-28);ctx.stroke()}
@@ -438,6 +470,90 @@ function renderViagem(){
 }
 $("vKm").addEventListener("input",renderViagem);$("vPct").addEventListener("input",renderViagem);
 
+
+/* troca de oleo */
+function statusOleo(abs){
+ const trocas=[...S.oleo.trocas].sort((a,b)=>a.data<b.data?-1:1);
+ const ult=trocas[trocas.length-1]||null;
+ const odos=[...abs.map(a=>a.odometro||0),...trocas.map(t=>t.odometro||0)];
+ const odoAtual=Math.max(0,...odos);
+ if(!ult)return{ult:null,odoAtual};
+ const proxKm=ult.odometro+S.oleo.intervaloKm;
+ const d=new Date(ult.data+"T12:00:00");d.setMonth(d.getMonth()+S.oleo.intervaloMeses);
+ const proxData=d.toISOString().slice(0,10);
+ const restamKm=proxKm-odoAtual;
+ const restamDias=Math.ceil((new Date(proxData+"T12:00:00")-new Date())/86400000);
+ const vencida=restamKm<=0||restamDias<=0;
+ const perto=!vencida&&(restamKm<=1000||restamDias<=30);
+ const pct=Math.min(100,Math.max(0,(odoAtual-ult.odometro)/S.oleo.intervaloKm*100));
+ return{ult,odoAtual,proxKm,proxData,restamKm,restamDias,vencida,perto,pct};
+}
+function cardOleoResumo(abs){
+ const st=statusOleo(abs);
+ if(!st.ult)return `<div class="card kpi" style="grid-column:span 2"><div class="lab">🛢️ Troca de óleo</div>
+  <div class="val">—</div><div class="sub">nenhuma troca registrada ainda · toque em <b>Troca de óleo</b> no menu pra lançar a última</div></div>`;
+ const cor=st.vencida?"var(--red2)":st.perto?"var(--amber)":"var(--green)";
+ const txt=st.vencida?"⚠️ troca vencida!":st.perto?"⏰ troca chegando":"✅ em dia";
+ return `<div class="card kpi" style="grid-column:span 2"><div class="lab">🛢️ Troca de óleo · <span style="color:${cor}">${txt}</span></div>
+  <div class="val">${st.restamKm>0?NUM(st.restamKm,0)+" km":"vencida"}</div>
+  <div class="sub">próxima troca aos ${NUM(st.proxKm,0)} km ou em ${dataBR(st.proxData)} · última em ${dataBR(st.ult.data)} aos ${NUM(st.ult.odometro,0)} km</div></div>`;
+}
+function renderOleo(abs){
+ const st=statusOleo(abs);
+ $("oleoStatus").innerHTML=!st.ult
+  ?`<h2>🛢️ Troca de óleo</h2><p class="mut">Nenhuma troca registrada ainda. Lance a última troca aqui embaixo — data e odômetro — que eu passo a avisar quando a próxima estiver chegando, por km ou por tempo, o que vier primeiro.</p>`
+  :`<div class="row"><h2 style="margin:0">🛢️ Próxima troca</h2><span class="sp"></span>
+    <span class="pill ${st.vencida?'g':st.perto?'g':'e'}" style="${st.vencida?'background:rgba(232,38,47,.18);color:#ff8a90':''}">${st.vencida?'⚠️ VENCIDA':st.perto?'⏰ CHEGANDO':'✅ EM DIA'}</span></div>
+    <div class="grid" style="margin-top:14px">
+     <div><div class="lab mut" style="font-size:12px;letter-spacing:1.4px">FALTAM</div><div style="font-size:28px;font-weight:900">${st.restamKm>0?NUM(st.restamKm,0)+" km":"0 km"}</div><div class="mut">odômetro conhecido: ${NUM(st.odoAtual,0)} km</div></div>
+     <div><div class="lab mut" style="font-size:12px;letter-spacing:1.4px">TROCAR AOS</div><div style="font-size:28px;font-weight:900">${NUM(st.proxKm,0)} km</div><div class="mut">ou até ${dataBR(st.proxData)} (${st.restamDias>0?st.restamDias+" dias":"prazo vencido"})</div></div>
+     <div><div class="lab mut" style="font-size:12px;letter-spacing:1.4px">ÚLTIMA TROCA</div><div style="font-size:28px;font-weight:900">${dataBR(st.ult.data)}</div><div class="mut">aos ${NUM(st.ult.odometro,0)} km${st.ult.oleo?" · "+esc(st.ult.oleo):""}${st.ult.filtro?" · filtro trocado":""}</div></div>
+     <div><div class="lab mut" style="font-size:12px;letter-spacing:1.4px">INTERVALO</div><div style="font-size:28px;font-weight:900">${NUM(S.oleo.intervaloKm,0)} km</div><div class="mut">ou ${S.oleo.intervaloMeses} meses, o que vier primeiro</div></div>
+    </div>
+    <div class="bar" style="margin-top:14px"><i style="width:${Math.round(st.pct)}%"></i></div>
+    <p class="mut">${NUM(st.pct,0)}% do intervalo já rodado desde a última troca.</p>`;
+ const trocas=[...S.oleo.trocas].sort((a,b)=>a.data<b.data?1:-1);
+ $("oleoTable").innerHTML=`<tr><th>Data</th><th>Odômetro</th><th>Óleo</th><th>Filtro</th><th>Valor</th><th>Obs.</th><th></th></tr>`+
+  (trocas.length?trocas.map(t=>`<tr><td>${dataBR(t.data)}</td><td>${NUM(t.odometro,0)} km</td>
+   <td style="text-align:left">${esc(t.oleo||"—")}</td><td>${t.filtro?"✅ trocado":"—"}</td>
+   <td>${t.valor?BRL(t.valor):"—"}</td><td style="text-align:left">${esc(t.obs||"")}</td>
+   <td><button class="btn sec small" data-edit-oleo="${t.id}">Editar</button> <button class="btn ghost small" data-del-oleo="${t.id}">Excluir</button></td></tr>`).join("")
+  :`<tr><td colspan="7" style="text-align:center;color:var(--mut)">Nenhuma troca lançada ainda 🛢️</td></tr>`);
+ document.querySelectorAll("[data-edit-oleo]").forEach(b=>b.onclick=()=>editarOleo(b.dataset.editOleo));
+ document.querySelectorAll("[data-del-oleo]").forEach(b=>b.onclick=()=>{
+   if(confirm("Excluir esta troca de óleo?")){S.oleo.trocas=S.oleo.trocas.filter(t=>t.id!==b.dataset.delOleo);salvar();toast("Troca excluída.")}});
+}
+function previewOleo(){
+ const odo=+$("oOdo").value,ik=+$("oIntKm").value,im=+$("oIntMes").value,data=$("oData").value;
+ if(odo>0&&ik>0&&data){const d=new Date(data+"T12:00:00");d.setMonth(d.getMonth()+(im||0));
+  $("oPreview").textContent=`Próxima troca: aos ${NUM(odo+ik,0)} km ou até ${dataBR(d.toISOString().slice(0,10))}, o que vier primeiro.`}
+ else $("oPreview").textContent="Preencha data, odômetro e intervalo que eu calculo a próxima troca.";
+}
+["oData","oOdo","oIntKm","oIntMes"].forEach(id=>$(id).addEventListener("input",previewOleo));
+function limparFormOleo(){editOleoId=null;$("oleoFormTitle").textContent="Registrar troca de óleo";
+ $("btnSalvarOleo").textContent="Salvar troca de óleo";$("btnCancelarOleo").style.display="none";
+ $("oData").value=new Date().toISOString().slice(0,10);$("oOdo").value="";$("oValor").value="";$("oObs").value="";
+ $("oIntKm").value=S.oleo.intervaloKm;$("oIntMes").value=S.oleo.intervaloMeses;$("oFiltro").checked=true;previewOleo()}
+function editarOleo(id){const t=S.oleo.trocas.find(x=>x.id===id);if(!t)return;editOleoId=id;
+ $("oleoFormTitle").textContent="Editar troca de óleo";$("btnSalvarOleo").textContent="Salvar alterações";
+ $("btnCancelarOleo").style.display="";$("oData").value=t.data;$("oOdo").value=t.odometro;
+ $("oOleo").value=t.oleo||"";$("oValor").value=t.valor||"";$("oFiltro").checked=!!t.filtro;$("oObs").value=t.obs||"";
+ $("oIntKm").value=S.oleo.intervaloKm;$("oIntMes").value=S.oleo.intervaloMeses;previewOleo();
+ window.scrollTo({top:0,behavior:"smooth"})}
+$("btnCancelarOleo").onclick=limparFormOleo;
+$("btnSalvarOleo").onclick=()=>{
+ const data=$("oData").value,odometro=+$("oOdo").value;
+ if(!data||!(odometro>0)){toast("Preencha data e odômetro da troca 🛢️");return}
+ S.oleo.intervaloKm=+$("oIntKm").value||10000;
+ S.oleo.intervaloMeses=+$("oIntMes").value||6;
+ const reg={data,odometro,oleo:$("oOleo").value.trim(),valor:+$("oValor").value||null,
+   filtro:$("oFiltro").checked,obs:$("oObs").value.trim()};
+ if(editOleoId){Object.assign(S.oleo.trocas.find(t=>t.id===editOleoId),reg);toast("Troca de óleo atualizada ✅")}
+ else{S.oleo.trocas.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),...reg});
+   toast("Troca de óleo registrada 🛢️")}
+ limparFormOleo();salvar();
+};
+
 /* ajustes / backup */
 function renderAjustes(){
  const c=S.config.consumo;
@@ -450,7 +566,7 @@ $("btnExportar").onclick=()=>{
 $("fileImport").onchange=e=>{const f=e.target.files[0];if(!f)return;
  f.text().then(t=>{try{const r=JSON.parse(t);
    if(!r.config||!Array.isArray(r.abastecimentos))throw 0;
-   S=r;salvar();toast("Backup importado ✅")}catch(_){toast("Arquivo inválido 😕")}});
+   S=normalizar(r);salvar();toast("Backup importado ✅")}catch(_){toast("Arquivo inválido 😕")}});
  e.target.value=""};
 
 /* sincronização GitHub (repositório privado civic-dados) */
@@ -471,7 +587,7 @@ async function conectar(manual){
  try{
   const remoto=await gh("GET");
   if(remoto){sync.sha=remoto.sha;const dados=JSON.parse(b64d(remoto.content));
-    if(dados.config&&Array.isArray(dados.abastecimentos)){S=dados;salvarLocal()}}
+    if(dados.config&&Array.isArray(dados.abastecimentos)){S=normalizar(dados);salvarLocal()}}
   sync.conectado=true;render();
   setSync("ok","Sincronizado","dados no repositório privado civic-dados");
   if(manual)toast("Conectado e sincronizado ✅");
@@ -499,7 +615,7 @@ $("btnDesconectar").onclick=()=>{sync.token="";sync.conectado=false;sync.sha=nul
  localStorage.removeItem(TKLS);sessionStorage.removeItem(TKLS);
  setSync("","Modo local","dados neste aparelho");toast("Desconectado. Os dados locais continuam aqui.")};
 
-limparForm();render();conectar(false);
+limparForm();limparFormOleo();render();conectar(false);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>

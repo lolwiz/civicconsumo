@@ -1,4 +1,4 @@
-const CACHE = "civic-consumo-v10";
+const CACHE = "civic-consumo-v11";
 const ARQUIVOS = ["./", "index.html", "icon.svg", "manifest.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));

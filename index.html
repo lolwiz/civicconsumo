@@ -79,6 +79,13 @@ input[type=range]{padding:0;accent-color:var(--red)}
 .det .lab{color:var(--mut);font-size:11px;letter-spacing:1.3px;text-transform:uppercase;font-weight:800}
 .det .val{font-size:19px;font-weight:900;margin-top:3px}
 tr.clicavel{cursor:pointer}tr.clicavel:active td{background:rgba(22,99,199,.1)}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.formula .cx{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:center;min-width:92px}
+.formula .cx .lab{color:var(--mut);font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:800}
+.formula .cx .val{font-size:20px;font-weight:900;margin-top:2px}
+.formula .op{font-size:22px;font-weight:900;color:var(--blue)}
+.formula .cx.resultado{background:linear-gradient(135deg,#dcecff,#f7fafd);border-color:#9fc2ea}
+.formula .cx.resultado .val{color:var(--blue);font-size:26px}
 footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-height:1.7}
 @media(max-width:860px){.grid{grid-template-columns:1fr 1fr}.grid2,.grid3{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.sync{display:none}}
 @media(max-width:480px){.grid{grid-template-columns:1fr 1fr}.kpi .val{font-size:23px}.form{grid-template-columns:1fr}}
@@ -144,6 +151,8 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;margin-top:28px;line-
 
   <!-- ABASTECIMENTOS -->
   <section class="page" id="p-abast">
+    <div class="card" id="trechoCard"></div>
+    <div style="height:14px"></div>
     <div class="card">
       <h2 id="formTitle">Novo abastecimento</h2>
       <div class="form">
@@ -341,7 +350,7 @@ function consumoReal(absOrdenados){
   if(a.odometro>0&&anterior&&a.odometro>anterior.odometro&&litros(a)>0){
    const km=a.odometro-anterior.odometro;
    mapa[a.id]={km,litros:litros(a),kmL:km/litros(a),confiavel:!!(a.tanqueCheio&&anterior.tanqueCheio),combAnt:anterior.combustivel,
-               custoKmReal:a.valor/km,desde:anterior.data};
+               custoKmReal:a.valor/km,desde:anterior.data,odoAnt:anterior.odometro};
   }
   if(a.odometro>0)anterior=a;
  }
@@ -389,7 +398,7 @@ function render(){
  $("kpis").innerHTML+=`<div class="card kpi" style="grid-column:span 2"><div class="lab">🎯 Consumo real (odômetro)</div>
   <div class="val">${ultimoReal?NUM(cr[ultimoReal.id].kmL,2)+" km/l":"—"}</div>
   <div class="sub">${ultimoReal
-    ?`último trecho: ${NUM(cr[ultimoReal.id].km,0)} km rodados desde ${dataBR(cr[ultimoReal.id].desde)} · ${BRL(cr[ultimoReal.id].custoKmReal)}/km ${cr[ultimoReal.id].confiavel?"· método tanque cheio ✅":"· estimativa (tanque não cheio)"}`
+    ?`último trecho: ${NUM(ultimoReal.odometro,0)} − ${NUM(cr[ultimoReal.id].odoAnt,0)} = ${NUM(cr[ultimoReal.id].km,0)} km ÷ ${NUM(cr[ultimoReal.id].litros,2)} L · desde ${dataBR(cr[ultimoReal.id].desde)} · ${BRL(cr[ultimoReal.id].custoKmReal)}/km ${cr[ultimoReal.id].confiavel?"· método tanque cheio ✅":"· estimativa (tanque não cheio)"}`
     :"lance o odômetro em dois abastecimentos seguidos que eu calculo o consumo de verdade, sem projeção"}
   ${crMedio?`<br>média geral real: <b style="color:var(--txt)">${NUM(crMedio.kmL,2)} km/l</b> em ${NUM(crMedio.km,0)} km e ${NUM(crMedio.litros,1)} L`:""}</div></div>`;
  $("kpis").innerHTML+=cardOleoResumo(abs)+cardsExtras(abs);
@@ -411,7 +420,7 @@ function render(){
    <div class="bar" style="margin-top:6px"><i style="width:${Math.round(ke/maxKm*100)}%"></i></div></div>`}).join("");
 
  desenharMes(abs); desenharPreco(abs);
- renderComp(); renderHist(abs); renderOleo(abs); renderManut(abs); renderGauges(abs); renderViagem(); renderAjustes();
+ renderTrecho(abs); renderComp(); renderHist(abs); renderOleo(abs); renderManut(abs); renderGauges(abs); renderViagem(); renderAjustes();
 }
 
 function eixo(ctx,w,h){ctx.strokeStyle="#b9cadd";ctx.fillStyle="#55708f";ctx.font="12px system-ui";ctx.beginPath();ctx.moveTo(44,10);ctx.lineTo(44,h-28);ctx.lineTo(w-8,h-28);ctx.stroke()}
@@ -437,6 +446,34 @@ function desenharPreco(abs){
   ctx.beginPath();ctx.arc(X(i),Y(a.preco),5,0,7);ctx.fill();
   ctx.fillStyle="#13263f";ctx.font="bold 11px system-ui";ctx.fillText(NUM(a.preco),X(i)-12,Y(a.preco)-11);
   ctx.fillStyle="#55708f";ctx.font="11px system-ui";ctx.fillText(dataBR(a.data).slice(0,5),X(i)-14,h-10)});
+}
+
+
+/* consumo do ultimo trecho: ultimo km - km anterior, dividido pelos litros */
+function renderTrecho(abs){
+ const cr=consumoReal(abs);
+ const ultimo=[...abs].reverse().find(a=>cr[a.id]);
+ if(!ultimo){$("trechoCard").innerHTML=`<h2>🎯 Consumo do último trecho</h2>
+  <p class="mut" style="margin:0">Aqui aparece a conta: <b>último km − km anterior = km rodados ÷ litros = consumo</b>.
+  Pra calcular, lance o <b>odômetro</b> em dois abastecimentos seguidos (de preferência enchendo o tanque nos dois).</p>
+  <div class="formula">
+   <div class="cx"><div class="lab">Último km</div><div class="val">—</div></div><div class="op">−</div>
+   <div class="cx"><div class="lab">Km anterior</div><div class="val">—</div></div><div class="op">=</div>
+   <div class="cx"><div class="lab">Km rodados</div><div class="val">—</div></div><div class="op">÷</div>
+   <div class="cx"><div class="lab">Litros</div><div class="val">—</div></div><div class="op">=</div>
+   <div class="cx resultado"><div class="lab">Consumo</div><div class="val">— km/l</div></div>
+  </div>`;return}
+ const c=cr[ultimo.id];
+ $("trechoCard").innerHTML=`<div class="row"><h2 style="margin:0">🎯 Consumo do último trecho</h2><span class="sp"></span>
+  <span class="pill ${PILL[ultimo.combustivel]}">${ultimo.combustivel}</span></div>
+  <p class="mut" style="margin:6px 0 0">De ${dataBR(c.desde)} até ${dataBR(ultimo.data)}${c.confiavel?" · método tanque cheio ✅":" · estimativa (tanque não encheu nos dois)"} · custo ${BRL(c.custoKmReal)}/km</p>
+  <div class="formula">
+   <div class="cx"><div class="lab">Último km</div><div class="val">${NUM(ultimo.odometro,0)}</div></div><div class="op">−</div>
+   <div class="cx"><div class="lab">Km anterior</div><div class="val">${NUM(c.odoAnt,0)}</div></div><div class="op">=</div>
+   <div class="cx"><div class="lab">Km rodados</div><div class="val">${NUM(c.km,0)} km</div></div><div class="op">÷</div>
+   <div class="cx"><div class="lab">Litros</div><div class="val">${NUM(c.litros,2)} L</div></div><div class="op">=</div>
+   <div class="cx resultado"><div class="lab">Consumo</div><div class="val">${NUM(c.kmL,2)} km/l</div></div>
+  </div>`;
 }
 
 /* comparativo */
